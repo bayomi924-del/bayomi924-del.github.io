@@ -780,6 +780,7 @@ function boot(){
   addMsg('sys', CONFIG.note);
   addMsg('mg','أهلاً يا أحمد. أنا مدير '+deptNow().name+'. قولي عايز إيه بالمايك أو بالكتابة، وأنا هقسّمها على الفريق. الكروت اللي جنبي بتوريك كل واحد وهدفه الأسبوعي: عميل واحد، والفانل بتاعه.');
   initVoice();
+  if(typeof initCompany==='function') initCompany();
   try{ loop(performance.now()); }catch(e){ console.error(e); }
   requestAnimationFrame(t=>{ last=t; requestAnimationFrame(loop); });
   if(new URLSearchParams(location.search).has('demo')){
@@ -930,6 +931,141 @@ function showCard(a){
   $('cWork').textContent=(a.task?('شغال على: '+a.task.step+' — '):'')+'الأرقام دي من إجراءات حقيقية بس. المكتب لسه ما بعتش ولا رسالة، عشان كده كله صفر.';
   const p=proj(a.x,1.8,a.z);
   if(p){ c.style.left=Math.max(8,Math.min(W-238,p.x+20))+'px'; c.style.top=Math.max(66,p.y-40)+'px'; }
+}
+/* ============ 11: السجل + القنوات + الدفتر + الإعدادات ============ */
+const DB={events:[], settings:{modelKey:'', modelUrl:'', model:''}};
+function loadDB(){ try{ const s=localStorage.getItem('ahmed-office-v1'); if(s){ const o=JSON.parse(s); if(o.events) DB.events=o.events; if(o.settings) DB.settings=o.settings; } }catch(e){} }
+function saveDB(){ try{ localStorage.setItem('ahmed-office-v1', JSON.stringify(DB)); }catch(e){} }
+function logEvent(kind, data){
+  const ev=Object.assign({ id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts:new Date().toISOString(), kind:kind }, data||{});
+  DB.events.push(ev); saveDB(); if(document.getElementById('mBody')) renderPanel();
+  return ev;
+}
+const CHANNELS=[
+  { id:'khamsat', name:'خميسات', note:'طلبات المشترين', cap:20 },
+  { id:'mostaql', name:'مستقل', note:'مشاريع مفتوحة', cap:20 },
+  { id:'fb',      name:'جروبات فيسبوك', note:'منشورات وردود', cap:10 },
+  { id:'email',   name:'إيميل مباشر', note:'شركات', cap:30 }
+];
+function todayCount(ch){
+  const t=new Date().toISOString().slice(0,10);
+  return DB.events.filter(e=>e.channel===ch && e.ts.slice(0,10)===t && (e.kind==='sent'||e.kind==='ready')).length;
+}
+const KIND_AR={ready:'جاهز للإرسال', sent:'اتبعت', reply:'رد وصل', approved:'موافقتك', payment:'دفعة', note:'ملاحظة', blocked:'اتوقف'};
+
+function panelCSS(){
+  if(document.getElementById('mcss')) return;
+  const st=document.createElement('style'); st.id='mcss';
+  st.textContent=`
+  #mBtn{font:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:10px;border:1px solid #dfe4ea;background:#fff;color:#3a4150;cursor:pointer}
+  #mWrap{position:fixed;inset:0;background:rgba(15,20,30,.42);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  #mWrap.on{display:flex}
+  #mBox{width:min(760px,96vw);max-height:86vh;background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(10,20,40,.5)}
+  #mHead{padding:14px 16px;border-bottom:1px solid #eef1f4;display:flex;align-items:center;gap:8px}
+  #mHead b{font-size:14px}
+  #mTabs{display:flex;gap:6px;margin-inline-start:auto;flex-wrap:wrap}
+  .mTab{font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;border:1px solid #e3e8ee;background:#f8fafc;color:#3a4150;cursor:pointer}
+  .mTab.on{background:#1f2328;color:#fff;border-color:#1f2328}
+  #mClose{border:0;background:transparent;font-size:20px;cursor:pointer;color:#78828f;padding:0 6px}
+  #mBody{padding:14px 16px;overflow-y:auto;font-size:13px;line-height:1.6}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid #eef1f4;border-radius:11px;margin-bottom:7px;background:#fbfcfd}
+  .row .t{font-size:10.5px;color:#8a929e;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row .k{font-size:11px;font-weight:700;color:#2f6fd0;white-space:nowrap}
+  .row .x{flex:1;min-width:0;word-break:break-word}
+  .ch{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #eef1f4;border-radius:11px;margin-bottom:7px}
+  .ch .n{font-weight:700;font-size:13px}
+  .ch .s{font-size:11px;color:#78828f}
+  .pill{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;border:1px solid #ffd9a8;background:#fff3e0;color:#a5610f}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .kpi div{flex:1;min-width:130px;background:#f7f9fb;border:1px solid #eef1f4;border-radius:12px;padding:10px}
+  .kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:11px;color:#78828f}
+  .set{display:flex;flex-direction:column;gap:8px;max-width:520px}
+  .set label{font-size:11.5px;font-weight:700;color:#5b6472}
+  .set input{font:inherit;font-size:12.5px;padding:9px 11px;border:1px solid #dfe4ea;border-radius:10px;background:#f8fafc}
+  .set .hint{font-size:11px;color:#8a929e}
+  .empty2{color:#8a929e;font-size:12px;text-align:center;padding:18px}
+  `;
+  document.head.appendChild(st);
+}
+function openPanel(tab){
+  panelCSS();
+  let w=document.getElementById('mWrap');
+  if(!w){
+    w=document.createElement('div'); w.id='mWrap';
+    w.innerHTML='<div id="mBox"><div id="mHead"><b>لوحة الشركة</b><div id="mTabs"></div><button id="mClose">×</button></div><div id="mBody"></div></div>';
+    document.body.appendChild(w);
+    w.addEventListener('click',e=>{ if(e.target===w) closePanel(); });
+    document.getElementById('mClose').onclick=closePanel;
+  }
+  w.classList.add('on');
+  renderPanel(tab||'log');
+}
+function closePanel(){ const w=document.getElementById('mWrap'); if(w) w.classList.remove('on'); }
+let TAB='log';
+function renderPanel(tab){
+  if(tab) TAB=tab;
+  const tabs=[['log','السجل'],['ch','القنوات'],['money','الفلوس'],['set','الإعدادات']];
+  document.getElementById('mTabs').innerHTML=tabs.map(t=>'<button class="mTab '+(TAB===t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  document.querySelectorAll('.mTab').forEach(b=>b.onclick=()=>renderPanel(b.dataset.t));
+  const body=document.getElementById('mBody');
+  if(TAB==='log'){
+    const ev=DB.events.slice().reverse().slice(0,80);
+    body.innerHTML=ev.length? ev.map(e=>{
+      const d=new Date(e.ts); const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+      return '<div class="row"><span class="t">'+hh+'</span><span class="k">'+(KIND_AR[e.kind]||e.kind)+'</span><span class="x">'+(e.text||'')+(e.client?(' — <b>'+e.client+'</b>'):'')+(e.amount?(' · '+e.amount.toLocaleString('en')+' ج.م'):'')+'</span></div>';
+    }).join('') : '<div class="empty2">السجل فاضي. أي خطوة حقيقية بتتكتب هنا بتوقيتها ونصها. مفيش أرقام من غير سجل.</div>';
+  } else if(TAB==='ch'){
+    body.innerHTML='<div style="margin-bottom:10px;font-size:11.5px;color:#78828f">الإرسال من حساباته بيتعمل عن طريق Instinct مش من الصفحة دي. الصفحة بتجهّز النص وتسجله "جاهز للإرسال"، وInstinct بيبعت ويرجّع النتيجة للسجل.</div>'+
+      CHANNELS.map(c=>'<div class="ch"><div style="flex:1"><div class="n">'+c.name+'</div><div class="s">'+c.note+' · حد يومي '+c.cap+'</div></div>'+
+      '<span class="pill">يتسلم من Instinct</span><div style="font-size:11.5px;color:#5b6472;min-width:70px;text-align:end">'+(todayCount(c.id)+' / '+c.cap)+'</div></div>').join('');
+  } else if(TAB==='money'){
+    const paid=DB.events.filter(e=>e.kind==='payment').reduce((s,e)=>s+(e.amount||0),0);
+    const approved=DB.events.filter(e=>e.kind==='approved').length;
+    const jobs=JOBS.length;
+    body.innerHTML='<div class="kpi"><div><b>'+paid.toLocaleString('en')+'</b><span>ج.م اتدفع الشهر ده</span></div><div><b>'+approved+'</b><span>شغل وافقت عليه</span></div><div><b>'+jobs+'</b><span>شغلانة اتفتحت</span></div></div>'+
+      (JOBS.length? JOBS.slice().reverse().map(j=>'<div class="row"><span class="k">'+j.stage+'</span><span class="x">'+j.label+' — <b>'+j.client+'</b> · '+j.amount.toLocaleString('en')+' ج.م · '+(j.rows.filter(r=>r.file).length)+' ملف</span></div>').join('')
+      : '<div class="empty2">مفيش شغل مسجل. اكتب طلب للمدير وهو يفتح شغلانة.</div>')+
+      '<div style="margin-top:10px;font-size:11.5px;color:#8a929e">الدفتر بيعرض المدفوع فعليًا بس. مفيش دفعة = صفر، ومش بنحسب الفلوس اللي لسه ما وصلتش.</div>';
+  } else {
+    body.innerHTML='<div class="set">'+
+      '<label>مفتاح الموديل (يتخزن على جهازك بس)</label><input id="sKey" type="password" placeholder="sk-…" value="'+(DB.settings.modelKey||'')+'">'+
+      '<label>عنوان الـ API</label><input id="sUrl" placeholder="https://openrouter.ai/api/v1/chat/completions" value="'+(DB.settings.modelUrl||'')+'">'+
+      '<label>اسم الموديل</label><input id="sModel" placeholder="meta-llama/llama-3.1-70b-instruct:free" value="'+(DB.settings.model||'')+'">'+
+      '<button class="mTab on" id="sSave" style="align-self:flex-start;padding:9px 16px">حفظ</button>'+
+      '<div class="hint">من غير مفتاح، الملفات بتتعمل من قالب محلي ومكتوب عليها كده. المفتاح بيفضل في المتصفح على جهازه، مش بيتبعت لأي حد.</div>'+
+      '<div class="hint">تصدير السجل: <a href="#" id="sExp">نزّل JSON</a></div></div>';
+    document.getElementById('sSave').onclick=()=>{
+      DB.settings.modelKey=document.getElementById('sKey').value.trim();
+      DB.settings.modelUrl=document.getElementById('sUrl').value.trim();
+      DB.settings.model=document.getElementById('sModel').value.trim();
+      CONFIG.modelKey=DB.settings.modelKey; CONFIG.modelUrl=DB.settings.modelUrl; CONFIG.model=DB.settings.model;
+      saveDB(); logEvent('note',{text:'اتحفظت إعدادات الموديل'}); renderPanel('set');
+    };
+    document.getElementById('sExp').onclick=(e)=>{
+      e.preventDefault();
+      const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='office-log.json'; a.click();
+    };
+  }
+}
+function initCompany(){
+  loadDB();
+  if(DB.settings.modelKey){ CONFIG.modelKey=DB.settings.modelKey; CONFIG.modelUrl=DB.settings.modelUrl; CONFIG.model=DB.settings.model; }
+  if(new URLSearchParams(location.search).has('panel')) setTimeout(function(){ openPanel('log'); }, 300);
+  const bar=document.getElementById('topbar');
+  const b=document.createElement('button'); b.id='mBtn'; b.textContent='لوحة الشركة';
+  b.onclick=()=>openPanel('log');
+  bar.insertBefore(b, document.getElementById('fps'));
+  // ربط بوابة الموافقة بالسجل
+  const _ap=approveJob;
+  approveJob=function(job){
+    const r=_ap(job);
+    logEvent('approved',{jobId:job.id, client:job.client, amount:job.amount, text:'وافقت على '+job.label+' لـ'+job.client});
+    const row=job.rows[0];
+    logEvent('ready',{jobId:job.id, channel:'khamsat', client:job.client, text:'جاهز للإرسال: عرض '+job.label+' لـ'+job.client+' بمبلغ '+job.amount.toLocaleString('en')+' ج.م — مستني إرسال Instinct'});
+    return r;
+  };
 }
 
 /* تشغيل بعد ما كل حاجة اتعرفت */
