@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDA — من ملف إكسل إلى تقرير إدارة بالعربي</title>
+<meta name="description" content="برنامج ويندوز يقرأ ملف Excel أو CSV، يفحص جودة البيانات، ويخرج تقرير Excel وPDF بالعربية، مع مشروع Power BI بالبيانات والمقاسات. 50 دولارًا، دفعة واحدة.">
+<link rel="icon" type="image/svg+xml" href="https://bayomi924-del.github.io/UDA-landing/logo.svg">
+<link rel="apple-touch-icon" href="https://bayomi924-del.github.io/UDA-landing/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UDA">
+<meta property="og:title" content="UDA — من ملف إكسل إلى تقرير إدارة بالعربي">
+<meta property="og:description" content="برنامج ويندوز يقرأ Excel أو CSV، يفحص جودة البيانات، ويخرج تقرير Excel وPDF بالعربية، مع مشروع Power BI. 50 دولارًا، دفعة واحدة.">
+<meta property="og:url" content="https://bayomi924-del.github.io/">
+<link rel="canonical" href="https://bayomi924-del.github.io/">
+<meta property="og:image" content="https://bayomi924-del.github.io/UDA-landing/logo.svg">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://bayomi924-del.github.io/UDA-landing/logo.svg">
+<style>
+  :root{
+    --ink:#12201d;
+    --ink-soft:#41524e;
+    --line:#dfe6e3;
+    --bg:#fbfcfb;
+    --card:#ffffff;
+    --deep:#0f2f2b;
+    --mint:#127a63;
+    --mint-soft:#e7f4ef;
+    --amber:#8a5a00;
+    --amber-bg:#fdf6e7;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;
+    font-size:17px;line-height:1.75;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:#fff}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+  .mark{width:30px;height:30px;border-radius:8px;background:var(--deep);color:#7fd1b9;
+    display:grid;place-items:center;font-size:15px;font-weight:700}
+  .brand small{display:block;font-weight:400;color:var(--ink-soft);font-size:12.5px;letter-spacing:0}
+  nav a{color:var(--ink-soft);text-decoration:none;font-size:14.5px;margin-inline-start:18px}
+  nav a:hover{color:var(--mint)}
+  .hero{padding:56px 0 40px}
+  h1{font-size:clamp(28px,5.2vw,44px);line-height:1.3;margin:0 0 16px;letter-spacing:-.01em}
+  .lede{font-size:clamp(17px,2.4vw,20px);color:var(--ink-soft);margin:0 0 24px;max-width:46em}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+  .facts li{background:var(--mint-soft);color:#0b5647;border-radius:999px;padding:5px 14px;font-size:14px}
+  .cta{display:inline-block;background:var(--deep);color:#fff;text-decoration:none;
+    padding:13px 26px;border-radius:10px;font-weight:600;font-size:16.5px}
+  .cta:hover{background:#14403a}
+  .cta-note{display:inline-block;margin-inline-start:12px;color:var(--ink-soft);font-size:14.5px}
+  figure{margin:34px 0 0}
+  figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+  figcaption{color:var(--ink-soft);font-size:13.5px;margin-top:10px;text-align:center}
+  section{padding:38px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(21px,3.4vw,27px);margin:0 0 18px;letter-spacing:-.01em}
+  h3{font-size:17.5px;margin:0 0 6px}
+  p{margin:0 0 14px}
+  ol.steps{margin:0;padding-inline-start:22px}
+  ol.steps li{margin-bottom:12px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .card p{color:var(--ink-soft);font-size:15.5px;margin:0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;direction:ltr;unicode-bidi:isolate;display:inline-block;background:rgba(18,122,99,.09);color:#0b5647;border-radius:4px;padding:1px 5px}
+  .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin:0 0 14px}
+  .amount{font-size:clamp(34px,6vw,48px);font-weight:700;letter-spacing:-.02em}
+  .amount span{font-size:18px;font-weight:500;color:var(--ink-soft);margin-inline-start:6px}
+  .price small{color:var(--ink-soft);font-size:15px}
+  ul.plain{margin:0 0 18px;padding-inline-start:20px;color:var(--ink-soft);font-size:15.5px}
+  ul.plain li{margin-bottom:6px}
+  .contact{background:var(--deep);color:#eaf5f1;border-radius:14px;padding:30px 26px}
+  .contact h2{color:#fff;margin-bottom:10px}
+  .contact p{color:#bcd8d0}
+  .contact a.mail{color:#7fd1b9;font-weight:600;text-decoration:none;word-break:break-all}
+  .contact a.mail:hover{text-decoration:underline}
+  .en{direction:ltr;text-align:left;font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  .en h2,.en h3{letter-spacing:-.01em}
+  .en ul.plain{padding-left:20px;padding-right:0}
+  .en ol.steps{padding-left:22px;padding-right:0}
+  .en .cta-note{margin-left:12px;margin-right:0}
+  .shots{display:grid;gap:18px;grid-template-columns:1fr;margin-top:22px}
+  .shots figure{margin:0}
+  @media (min-width:760px){.shots{grid-template-columns:1fr 1fr}}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink-soft);font-size:14px}
+  footer a{color:var(--ink-soft)}
+  @media (max-width:640px){
+    body{font-size:16px}
+    nav{display:none}
+    .hero{padding:36px 0 28px}
+    section{padding:30px 0}
+    .contact{padding:24px 18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <span class="mark">U</span>
+      <span>UDA<small>Universal Data Analysis</small></span>
+    </div>
+    <nav>
+      <a href="#what">بيعمل إيه</a>
+      <a href="#outputs">المخرجات</a>
+      <a href="#price">السعر</a>
+      <a href="#contact">تواصل</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <h1>من ملف إكسل إلى تقرير إدارة بالعربي</h1>
+    <p class="lede">برنامج ويندوز يقرأ ملف Excel أو CSV، يفحص جودة البيانات وينظّفها، ويخرج تقرير Excel و PDF بالعربية، مع مشروع Power BI فيه البيانات والمقاسات. يشتغل على جهازك، من غير إنترنت ومن غير اشتراك.</p>
+    <ul class="facts">
+      <li>الإصدار 202.0.0</li>
+      <li>50 دولارًا، دفعة واحدة</li>
+      <li>جهاز ويندوز واحد</li>
+      <li>تحديثات مجانية</li>
+    </ul>
+    <a class="cta" href="mailto:bayomi924@gmail.com?subject=%D8%B7%D9%84%D8%A8%20UDA%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%AA%D8%AD%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA">اطلب نسختك على الإيميل</a>
+    <span class="cta-note">ترد عليك على نفس الإيميل في أقرب وقت.</span>
+
+
+
+    <div class="shots" style="margin-top:26px">
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/02_data_quality_score.png" width="1800" height="1097" alt="ورقة جودة البيانات في تقرير Excel: الدرجة من 100 وتفصيل المكونات" loading="lazy" decoding="async">
+        <figcaption>ورقة جودة البيانات: الدرجة وتفصيلها.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/03_executive_summary.png" width="1800" height="1197" alt="ورقة النتائج في تقرير Excel: نتائج مرقّمة كل واحدة بتفسيرها" loading="lazy" decoding="async">
+        <figcaption>ورقة النتائج: كل نتيجة مع تفسيرها.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="before-after">
+    <h2>قبل وبعد: نفس الملف، ونفس البرنامج</h2>
+    <p class="lede">ملف مبيعات بيتزا حقيقي فيه 1004 صف و25 عمود. شغّلنا عليه البرنامج نفسه، ودي الصور من شاشته ومن المخرجات اللي طلعت منه.</p>
+    <div class="shots">
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/1-ba_01_raw.png" width="1600" height="1000" alt="الملف الأصلي قبل أي تحليل: 1004 صف و25 عمود" loading="lazy" decoding="async">
+        <figcaption>قبل: الملف زي ما وصل، 1004 صف و25 عمود، من غير أي تحليل.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/2-ba_02_quality.png" width="1600" height="1000" alt="ورقة جودة البيانات: درجة 95 من 100 وكل ملاحظة معاها الإجراء" loading="lazy" decoding="async">
+        <figcaption>جودة البيانات: 95 من 100، والملاحظة الوحيدة معاها الإجراء اللي بيتخد.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/3-ba_03_exec.png" width="1600" height="1000" alt="ورقة النتائج: الأرقام الرئيسية من الملف" loading="lazy" decoding="async">
+        <figcaption>النتائج: 1004 طلب، إجمالي التأخير 17,693 دقيقة، وأعلى فئة دفع Online بـ74.7% من الإجمالي.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/4-ba_04_decisions.png" width="1600" height="1000" alt="القرارات المقترحة: كل قرار معاه أثره بالأرقام ودرجة الثقة" loading="lazy" decoding="async">
+        <figcaption>القرارات: كل قرار معاه أثره بالأرقام، والرقم اللي بنى عليه، ودرجة الثقة.</figcaption>
+      </figure>
+      <figure>
+        <img src="https://bayomi924-del.github.io/UDA-landing/shots/5-ba_05_dashboard.png" width="1600" height="1000" alt="لوحة المؤشرات: فلتر سنة وأربع بطاقات أرقام وأربع رسوم" loading="lazy" decoding="async">
+        <figcaption>لوحة المؤشرات: فلتر سنة، أربع بطاقات أرقام، وأربع رسوم من نفس الملف.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="what">
+    <h2>بيعمل إيه</h2>
+    <ol class="steps">
+      <li><strong>تحمّل الملف وتكتب طلبك بالعربي</strong>، والبرنامج يقرأ الأعمدة ويكتشف أنواعها: أي عمود تاريخ، وأي عمود رقم، وأي عمود فئة.</li>
+      <li><strong>يفحص جودة البيانات قبل أي رقم</strong>: القيم الناقصة وغير الصالحة والتكرارات، ويعطيك درجة من 100 وما يحتاج مراجعة.</li>
+      <li><strong>ينظّف ويحلّل</strong> ويحسب الأرقام الرئيسية والقرارات المقترحة، وكل تغيير في التنظيف مسجّل: القيمة قبل والقيمة بعد والقاعدة. وملفك الأصلي يبقى كما هو.</li>
+      <li><strong>يخرج التقرير</strong>: ملف Excel بالعربي، و PDF بالعربي، ومعاه مشروع Power BI بالبيانات والمقاسات.</li>
+    </ol>
+  </section>
+
+  <section id="outputs">
+    <h2>اللي بيطلع في الآخر</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>تقرير Excel بالعربي</h3>
+        <p>ملخص تنفيذي، الأرقام الرئيسية، التحليل، والقرارات المقترحة.</p>
+      </div>
+      <div class="card">
+        <h3>تقرير PDF بالعربي</h3>
+        <p>جاهز تبعتُه للعميل أو للإدارة.</p>
+      </div>
+      <div class="card">
+        <h3>تقرير جودة البيانات</h3>
+        <p>القيم الناقصة، غير الصالحة، والتكرارات — قبل ما تعتمد على أي رقم.</p>
+      </div>
+      <div class="card">
+        <h3>مشروع Power BI (PBIP)</h3>
+        <p>البيانات والمقاسات، يفتح في Power BI Desktop، وزرار Refresh بيحدّث البيانات.</p>
+      </div>
+      <div class="card">
+        <h3>لوحة مؤشرات HTML</h3>
+        <p>تفتح في أي متصفح على الجهاز.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="who">
+    <h2>لمين</h2>
+    <p>للمحاسب أو مدير المكتب اللي عنده ملف مبيعات أو مصروفات ومطلوب منه تقرير شهري بيعمله بإيده في أيام. البرنامج بيوصل لنفس التقرير بالعربي في دقائق.</p>
+    <h3>بيشتغل إزاي</h3>
+    <ul class="plain">
+      <li>Windows 10 أو 11، 64-بت، و4 جيجا رام تكفي.</li>
+      <li>مفيش تثبيت: تفك الضغط وتشغّل <code>UDA.exe</code>.</li>
+      <li>مش محتاج إنترنت، ومش محتاج Office عشان يطلع التقرير. محتاج Excel 2010 أو أحدث لو هتفتح مخرجات الإكسل.</li>
+      <li>مع النسخة: دليل المستخدم بالعربي، الترخيص، دليل البدء السريع، وملاحظات الإصدار.</li>
+    </ul>
+  </section>
+
+  <section id="price">
+    <h2>السعر</h2>
+    <div class="price">
+      <div class="amount">50<span>دولارًا أمريكيًا</span></div>
+      <small>دفعة واحدة · مفيش اشتراك</small>
+    </div>
+    <ul class="plain">
+      <li>استخدام على جهاز ويندوز واحد، من غير حد زمني، لشغلك أو شغل شركتك.</li>
+      <li>مسموح تستخدم التقارير اللي بيطلعها مع عملائك.</li>
+      <li>كل تحديث ننزله بيوصل مجانًا لكل اللي اشترى، من غير دفع تاني.</li>
+      <li>لو البرنامج مشتغلش عندك، كلّمنا من نفس إيميل الشراء: نحاول نحل المشكلة، ولو مش اتحلت بنرجعلك فلوسك.</li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <h2>اطلب نسختك</h2>
+      <p>ابعت إيميل فيه اسمك وإنك عايز نسخة UDA، وهنبعتلك طريقة الدفع والملف.</p>
+      <p><a class="mail" href="mailto:bayomi924@gmail.com?subject=%D8%B7%D9%84%D8%A8%20UDA%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%AA%D8%AD%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA">bayomi924@gmail.com</a></p>
+      <p style="margin:0;font-size:14.5px">أي سؤال عن تشغيل البرنامج على جهازك، ابعته على نفس الإيميل.</p>
+    </div>
+  </section>
+
+  <section class="en" id="en">
+    <h2>UDA — Turn an Excel file into an Arabic management report</h2>
+    <p>A Windows program that reads Excel or CSV, checks data quality, and produces an Arabic Excel report and an Arabic PDF report, plus a Power BI project with the data and measures. One-time purchase, one computer, free updates.</p>
+
+    <h3>What it produces</h3>
+    <ul class="plain">
+      <li>A full Excel report in Arabic: executive summary, key figures, analysis, and recommended decisions.</li>
+      <li>An Arabic PDF report you can send to a client or to management.</li>
+      <li>A data-quality report before you trust any number: missing values, invalid values, duplicates.</li>
+      <li>A Power BI project (PBIP) with the data and measures; opens in Power BI Desktop, where Refresh updates the data.</li>
+      <li>An HTML dashboard that opens in any browser on the machine.</li>
+    </ul>
+
+    <h3>What you need</h3>
+    <ul class="plain">
+      <li>Windows 10 or 11, 64-bit, and 4 GB of RAM.</li>
+      <li>No installation: unzip and run UDA.exe.</li>
+      <li>No internet connection and no Office needed to produce the reports. Excel 2010 or newer to open the Excel outputs.</li>
+      <li>In the download: the Arabic user guide, the licence, the quick-start guide and the release notes.</li>
+    </ul>
+
+    <h3 style="margin-top:22px">Price</h3>
+    <p>50 US dollars, one-time. One Windows computer, no time limit. You may use the reports with your own clients. Every update we release is free for buyers of this version. If it does not run on your machine, write to us from the address you bought with: we try to fix it, and if we cannot, you get your money back.</p>
+
+    <h3>Contact</h3>
+    <p><a class="mail" href="mailto:bayomi924@gmail.com?subject=UDA%20order" style="color:#127a63;font-weight:600;text-decoration:none">bayomi924@gmail.com</a> — tell us you want a copy and we send the payment details and the file.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    UDA — Universal Data Analysis · الإصدار 202.0.0 · أحمد بيومي، أدوات مصر · <a href="mailto:bayomi924@gmail.com">bayomi924@gmail.com</a>
+  </div>
+</footer>
+
+</body>
+</html>
