@@ -1067,6 +1067,68 @@ function initCompany(){
     return r;
   };
 }
+/* ============ 12: التخصصات والفرق ============ */
+const ROLES={
+  design:['مطور واجهات','مطور باك إند','مصمم UI/UX','كوبي رايتر','خبير SEO','مهندس سحابة','هندسة عكسية','سايبر سكيورتي','مراجع جودة'],
+  motion:['كاتب سكريبت','ستوري بورد','مصمم موشن','تعليق صوتي','مونتير','مهندس صوت'],
+  auto:['باحث ترندات','كاتب عنوان ووصف','مصمم ثامبنيل','سكريبت','مونتير','جدولة ونشر']
+};
+const REVIEWERS=['مهندس سحابة','هندسة عكسية','سايبر سكيورتي'];
+
+function buildAgent(dept, idx, role, kind){
+  const h=hash(dept.id+':'+role+':'+idx);
+  const name=FIRST[(h>>>3)%FIRST.length]+' '+LAST[(h>>>9)%LAST.length];
+  const a={
+    id:dept.id+'-'+idx, name, dept:dept.id, idx, role:kind||'agent', title:role,
+    skin:SKIN[(h>>>5)%SKIN.length], hair:HAIR[(h>>>9)%HAIR.length],
+    shirt: kind==='manager'?'#2f3a4d' : (kind==='sales'?'#5a4a86' : SHIRT[(h>>>11)%SHIRT.length]),
+    gender:(h>>>3)%5===0?'f':'m', sit:false, state:'sit', path:[], wait:0, task:null, bubble:null,
+    funnel:{ prospects:{t:160,d:0}, messages:{t:480,d:0}, replies:{t:48,d:0}, offers:{t:12,d:0}, clients:{t:1,d:0} },
+    live:false
+  };
+  if(kind==='manager'){ a.desk=-1; a.x=MEET.x+3.6; a.z=MEET.z+0.2; }
+  else if(kind==='sales'){ a.desk=-1; a.x=MEET.x-3.2; a.z=MEET.z+1.4; a.state='stand'; }
+  else { a.desk=idx%50; const p=deskPos(a.desk); a.x=p.x+0.02; a.z=p.z+0.78; a.sit=true; }
+  return a;
+}
+function buildFloor(deptId, stress){
+  if(STATE.floors[deptId] && !stress) return STATE.floors[deptId];
+  const dept=DEPTS.find(d=>d.id===deptId);
+  const roles=ROLES[dept.id]||['موظف'];
+  const list=[];
+  const mgr=buildAgent(dept,-1,'مدير القسم','manager');
+  mgr.name='م. '+mgr.name;
+  list.push(mgr);
+  const sales=buildAgent(dept,-2,'سيلز','sales');
+  sales.name=sales.name;
+  list.push(sales);
+  for(let i=0;i<48;i++){
+    const role=roles[i%roles.length];
+    const a=buildAgent(dept,i,role,'agent');
+    a.lead=(i<roles.length);
+    list.push(a);
+  }
+  if(stress){
+    for(const other of DEPTS){
+      if(other.id===deptId) continue;
+      const r2=ROLES[other.id]||['موظف'];
+      for(let i=0;i<50;i++){
+        const a=buildAgent(other,i,r2[i%r2.length],'agent');
+        a.desk=-1; a.x=rnd(TEAL.x0+2,TEAL.x1-2); a.z=rnd(TEAL.z0+0.6,TEAL.z1-0.6); a.sit=false; a.state='stand';
+        list.push(a);
+      }
+    }
+  }
+  STATE.floors[deptId]=list;
+  return list;
+}
+const _showCard0=showCard;
+showCard=function(a){
+  _showCard0(a);
+  if(a && a.title){
+    $('cRole').textContent=a.title+' · '+(a.role==='manager'?'مدير القسم':(a.role==='sales'?'سيلز القسم':deptNow().name))+' · تارجت الشهر: عميل واحد · باقي '+daysLeftInMonth()+' يوم';
+  }
+};
 
 /* تشغيل بعد ما كل حاجة اتعرفت */
 boot();
