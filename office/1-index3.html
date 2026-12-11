@@ -53840,14 +53840,285 @@ showCard=function(a){
     $('cRole').textContent=a.title+' · '+(a.role==='manager'?'مدير القسم':(a.role==='sales'?'سيلز القسم':deptNow().name))+' · تارجت الشهر: عميل واحد · باقي '+daysLeftInMonth()+' يوم';
   }
 };
+/* ============ 13: تسع أقسام + إعدادات المفاتيح ============ */
+DEPTS.length=0;
+DEPTS.push(
+  { id:'design', name:'تصميم مواقع',  color:'#4f7cf7', short:'تصميم' },
+  { id:'motion', name:'موشن جرافيك',  color:'#e8734a', short:'موشن' },
+  { id:'auto',   name:'أتمتة يوتيوب', color:'#39b37a', short:'أتمتة' },
+  { id:'eng',    name:'الخدمات الهندسية', color:'#7a6cf0', short:'هندسة' },
+  { id:'mkt',    name:'التسويق', color:'#d94f70', short:'تسويق' },
+  { id:'tender', name:'المناقصات والاستشارات', color:'#0f9b8e', short:'مناقصات' },
+  { id:'sme',    name:'أتمتة الشركات الصغيرة', color:'#8a6d3b', short:'شركات' },
+  { id:'hr',     name:'التوظيف', color:'#5566aa', short:'توظيف' },
+  { id:'loc',    name:'التعريب', color:'#c0653a', short:'تعريب' }
+);
+Object.assign(ROLES,{
+  eng:['مهندس تقارير فنية','محلل بيانات','أخصائي NDT','أخصائي HSE','مراجع تقني'],
+  mkt:['كاتب محتوى','سوشيال ميديا','إعلانات مدفوعة','خبير SEO','تحليل أداء'],
+  tender:['باحث مناقصات','محلل مستندات','كاتب عرض فني','مسعّر','منسق تقديم'],
+  sme:['محلل عمليات','مطور إكسل','محاسب','مدرب عملاء','دعم فني'],
+  hr:['باحث مرشحين','كاتب CV','مدرب مقابلات','مسؤول لينكدإن'],
+  loc:['مترجم عربي','مراجع لغوي','مختص خليجي','مهندس مواقع','مراجع جودة']
+});
+(function(){
+  const st=document.createElement('style');
+  st.textContent='#floors{max-width:min(62vw,760px);overflow-x:auto;padding-bottom:2px}#floors::-webkit-scrollbar{height:0}.floor{font-size:11.5px;padding:6px 9px;white-space:nowrap}';
+  document.head.appendChild(st);
+})();
+
+/* ---- مزودو الموديل ---- */
+const PROVIDERS={
+  google:{ name:'Google AI Studio',
+    url:'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+    model:'gemini-3.5-flash-lite' },
+  groq:{ name:'Groq',
+    url:'https://api.groq.com/openai/v1/chat/completions',
+    model:'openai/gpt-oss-120b' }
+};
+async function askModel(provider, system, user){
+  const key=(provider==='groq'?DB.settings.groqKey:DB.settings.googleKey);
+  if(!key) throw new Error('مفيش مفتاح '+PROVIDERS[provider].name);
+  if(provider==='groq'){
+    const r=await fetch(PROVIDERS.groq.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:PROVIDERS.groq.model,messages:[{role:'system',content:system},{role:'user',content:user}],temperature:0.4,max_tokens:800})});
+    if(!r.ok){ const t=await r.text(); throw new Error('Groq '+r.status+': '+t.slice(0,160)); }
+    const j=await r.json();
+    return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  }
+  const r=await fetch(PROVIDERS.google.url+'?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],
+      generationConfig:{temperature:0.4,maxOutputTokens:800}})});
+  if(!r.ok){ const t=await r.text(); throw new Error('Google '+r.status+': '+t.slice(0,160)); }
+  const j=await r.json();
+  const c=j.candidates&&j.candidates[0]&&j.candidates[0].content;
+  return (c&&c.parts&&c.parts.map(p=>p.text||'').join(''))||'';
+}
+
+/* ---- إعدادات: لصق المفتاح بس ---- */
+function renderSet(body){
+  body.innerHTML=''+
+   '<div class="set">'+
+   '<label>مفتاح Google AI Studio</label>'+
+   '<input id="sG" type="password" placeholder="الصق المفتاح هنا" value="'+(DB.settings.googleKey||'')+'">'+
+   '<div class="hint" id="gState">'+(DB.settings.googleKey?'محفوظ على جهازك':'لسه مفيش مفتاح')+'</div>'+
+   '<label>مفتاح Groq</label>'+
+   '<input id="sQ" type="password" placeholder="الصق المفتاح هنا" value="'+(DB.settings.groqKey||'')+'">'+
+   '<div class="hint" id="qState">'+(DB.settings.groqKey?'محفوظ على جهازك':'لسه مفيش مفتاح')+'</div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'+
+     '<button class="mTab on" id="sSave2" style="padding:9px 16px">حفظ</button>'+
+     '<button class="mTab" id="sTest" style="padding:9px 16px">جرّب المفتاحين</button>'+
+   '</div>'+
+   '<div class="hint" id="tRes"></div>'+
+   '<div class="hint">المفاتيح بتتخزن في المتصفح على جهازك بس، ومش بتتبعت لأي حد. العناوين وأسماء الموديلات مضبوطة جاهزة ومش محتاج تلمسها.</div>'+
+   '<div class="hint"><a href="#" id="sExp2">نزّل السجل JSON</a></div>'+
+   '</div>';
+  document.getElementById('sSave2').onclick=()=>{
+    DB.settings.googleKey=document.getElementById('sG').value.trim();
+    DB.settings.groqKey=document.getElementById('sQ').value.trim();
+    CONFIG.modelKey=DB.settings.groqKey||DB.settings.googleKey;
+    saveDB();
+    document.getElementById('gState').textContent=DB.settings.googleKey?'تم — محفوظ':'لسه مفيش مفتاح';
+    document.getElementById('qState').textContent=DB.settings.groqKey?'تم — محفوظ':'لسه مفيش مفتاح';
+    logEvent('note',{text:'اتحفظت مفاتيح الموديل على الجهاز'});
+  };
+  document.getElementById('sTest').onclick=async()=>{
+    const out=document.getElementById('tRes'); out.textContent='بجرّب…';
+    const res=[];
+    for(const p of ['google','groq']){
+      try{
+        const k=(p==='groq'?document.getElementById('sQ').value:document.getElementById('sG').value).trim();
+        if(!k){ res.push(PROVIDERS[p].name+': مفيش مفتاح'); continue; }
+        if(p==='groq') DB.settings.groqKey=k; else DB.settings.googleKey=k;
+        const t=await askModel(p,'انت مساعد مختصر.','اكتب كلمة: تمام');
+        res.push(PROVIDERS[p].name+': تمام ✓ ('+(t||'').trim().slice(0,20)+')');
+      }catch(e){
+        const m=String(e.message||e);
+        let hint='اتأكد إن المفتاح كامل ومتشال منه حاجة';
+        if(/401|403|API key/i.test(m)) hint='المفتاح مرفوض — اتأكد إنك نسخته كامل من الصفحة';
+        else if(/429|quota/i.test(m)) hint='المفتاح شغال بس عليه ضغط/حد استخدام — جرّب بعد شوية';
+        else if(/Failed to fetch|NetworkError/i.test(m)) hint='مفيش نت أو المتصفح منع الطلب';
+        res.push(PROVIDERS[p].name+': فشل — '+hint);
+      }
+    }
+    saveDB();
+    out.textContent=res.join(' · ');
+  };
+  document.getElementById('sExp2').onclick=(e)=>{
+    e.preventDefault();
+    const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='office-log.json'; a.click();
+  };
+}
+const _renderPanel=renderPanel;
+renderPanel=function(tab){
+  if(tab) TAB=tab;
+  const tabs=[['log','السجل'],['ch','القنوات'],['money','الفلوس'],['set','الإعدادات']];
+  document.getElementById('mTabs').innerHTML=tabs.map(t=>'<button class="mTab '+(TAB===t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  document.querySelectorAll('.mTab').forEach(b=>b.onclick=()=>renderPanel(b.dataset.t));
+  if(TAB==='set'){ renderSet(document.getElementById('mBody')); return; }
+  _renderPanel(tab);
+};
+
+/* ---- زر كل الأسماء ---- */
+(function(){
+  const bar=document.getElementById('topbar');
+  if(!bar) return;
+  const b=document.createElement('button');
+  b.textContent='كل الأسماء: مقفول';
+  b.style.cssText='font:inherit;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:9px;border:1px solid #dfe4ea;background:#fff;color:#3a4150;cursor:pointer;white-space:nowrap';
+  b.onclick=function(){
+    SHOWALL=!SHOWALL;
+    b.textContent='كل الأسماء: '+(SHOWALL?'مفتوح':'مقفول');
+    b.style.background=SHOWALL?'#1f2328':'#fff';
+    b.style.color=SHOWALL?'#fff':'#3a4150';
+    syncLabels();
+  };
+  bar.insertBefore(b, document.getElementById('fps'));
+})();
+/* ============ 14: كلام مع أي موظف + اجتماع يومي ============ */
+let CHAT_WITH=null;
+
+function setChatTarget(a){
+  CHAT_WITH=a||null;
+  const t=a||managerNow();
+  if(!t) return;
+  $('mName').textContent=t.name;
+  $('mRole').textContent=(t.title||'')+' · '+(t.role==='manager'?'مدير '+deptNow().name:(t.role==='sales'?'سيلز '+deptNow().name:deptNow().name));
+  $('mAv').style.background=(t.role==='manager'?deptNow().color:(t.role==='sales'?'#5a4a86':'#7d8794'));
+  $('mAv').textContent=(t.title||t.name).slice(0,2);
+  let back=document.getElementById('chatBack');
+  if(!back){
+    back=document.createElement('button');
+    back.id='chatBack'; back.textContent='المدير';
+    back.style.cssText='font:inherit;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;border:1px solid #dfe4ea;background:#fff;color:#3a4150;cursor:pointer;margin-inline-start:auto';
+    back.onclick=function(){ setChatTarget(managerNow()); };
+    document.querySelector('.sHead').appendChild(back);
+  }
+  back.style.display=(t.role==='manager')?'none':'block';
+  const hint=document.getElementById('voiceNote');
+  if(hint) hint.textContent='بتتكلم مع '+t.name+(t.title?(' — '+t.title):'')+' · المايك شغال والرد بالصوت لو فيه أصوات عربية.';
+}
+
+function personContext(a){
+  const f=a.funnel||{};
+  const steps=FUNNEL_STEPS.map(k=>k+' '+((f[k]&&f[k].d)||0)+'/'+((f[k]&&f[k].t)||0)).join(' · ');
+  return 'الاسم: '+a.name+'\nالدور: '+(a.title||'')+'\nالقسم: '+deptNow().name+
+    '\nالخطوة الحالية: '+(a.task?a.task.step:'مفيش خطوة مفتوحة')+
+    '\nالتارجت الشهري: عميل واحد — باقي '+daysLeftInMonth()+' يوم في الشهر'+
+    '\nالفانل: '+steps+' · عملاء '+((f.clients&&f.clients.d)||0)+'/'+((f.clients&&f.clients.t)||1);
+}
+function templateReply(a,text){
+  const f=a.funnel||{};
+  return 'أنا '+a.name+'، '+(a.title||'موظف')+' في '+deptNow().name+'. '+
+    'خطوتي دلوقتي: '+(a.task?a.task.step:'مفيش خطوة مفتوحة، مستني توزيع')+' '+
+    'تارجتي الشهر ده عميل واحد، وباقي '+daysLeftInMonth()+' يوم. '+
+    'الفانل: بروسبكت '+f.prospects.d+'/'+f.prospects.t+'، رسايل '+f.messages.d+'/'+f.messages.t+'، ردود '+f.replies.d+'/'+f.replies.t+'، عروض '+f.offers.d+'/'+f.offers.t+'، عملاء '+f.clients.d+'/'+f.clients.t+'. '+
+    'ملاحظة صريحة: مفيش مفتاح موديل متوصل، فالرد ده قالب ثابت مش كلام من موديل. '+
+    'لو عايز أغيّر شغلي قولي وأنا أسجله.';
+}
+async function personReply(a,text){
+  let out=null;
+  try{
+    if(DB.settings.groqKey||DB.settings.googleKey){
+      const prov=DB.settings.groqKey?'groq':'google';
+      out=await askModel(prov,
+        'انت '+a.name+'، '+(a.title||'موظف')+' في قسم '+deptNow().name+' جوه شركة صغيرة. اتكلم بالمصري، باختصار، كموظف بيعمل شغله. متألفش أرقام: الأرقام اللي عندك بس هي اللي في السياق، ولو مش موجودة قول مش متسجلة. متوعدش بعميل ولا بفلوس. صاحب الشركة بيسألك.',
+        personContext(a)+'\n\nسؤاله: '+text);
+    }
+  }catch(e){ out=null; }
+  const reply=out||templateReply(a,text);
+  addMsg('mg',reply);
+  a.bubble={ text: reply.slice(0,90)+(reply.length>90?'…':''), until: performance.now()+9000 };
+  speak(reply);
+  // الكلام بيغيّر الشغل: أي طلب فيه فعل → خطوة جديدة على الموظف
+  if(/اشتغل|ابدأ|اعمل|نفّذ|ركز|غيّر|كمّل|ظبط/i.test(text)){
+    a.task={ label:'طلب من أحمد', step:text.slice(0,70), job:null };
+    if(a.desk>=0){ const p=deskPos(a.desk); goTo(a,p.x+0.02,p.z+0.78); a.returnTo=1; }
+    logEvent('assign',{ text:'طلب من أحمد لـ'+a.name+': '+text.slice(0,120), client:null });
+    renderTasks();
+  }
+}
+const _handleUser0=handleUser;
+handleUser=function(text){
+  addMsg('me',text);
+  $('txt').value='';
+  const who=CHAT_WITH;
+  if(who && who.role!=='manager'){ setTimeout(function(){ personReply(who,text); },250); return; }
+  setTimeout(function(){ const r=managerReply(text); say(r.text,'mg'); },300);
+};
+const _showCard1=showCard;
+showCard=function(a){
+  _showCard1(a);
+  if(a && !a.isUser) setChatTarget(a);
+};
+const _switch1=switchDept;
+switchDept=function(id){ _switch1(id); CHAT_WITH=null; setChatTarget(managerNow()); };
+
+/* ============ الاجتماع اليومي ============ */
+function buildMeeting(){
+  const today=new Date().toISOString().slice(0,10);
+  const rows=[];
+  for(const d of DEPTS){
+    const agents=(STATE.floors[d.id]||[]).filter(a=>a.role==='agent');
+    const mgr=(STATE.floors[d.id]||[]).find(a=>a.role==='manager');
+    const behind=agents.filter(a=>progressOf(a)===0).length;
+    const brought=agents.filter(a=>a.funnel.clients.d>0).length;
+    const jobs=JOBS.filter(j=>j.dept===d.id||true);
+    const waiting=JOBS.filter(j=>j.stage==='بانتظار موافقتك').length;
+    rows.push({
+      dept:d.name, manager: mgr?mgr.name:'—',
+      brought:brought, behind:behind, total:agents.length,
+      blocked: waiting, decisions: waiting,
+      text: 'قسم '+d.name+': جابوا عملاء فعليًا '+brought+'. ورا التارجت '+behind+' من '+agents.length+'. شغل مستني قرارك: '+waiting+'.'
+    });
+  }
+  const ev={ id:'m'+Date.now().toString(36), ts:new Date().toISOString(), kind:'meeting',
+    text:'اجتماع '+today+' — '+rows.length+' مدير', rows:rows };
+  DB.events.push(ev); saveDB();
+  return ev;
+}
+function lastMeeting(){
+  for(let i=DB.events.length-1;i>=0;i--) if(DB.events[i].kind==='meeting') return DB.events[i];
+  return null;
+}
+function renderMeeting(body){
+  const m=lastMeeting();
+  body.innerHTML=
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">'+
+      '<button class="mTab on" id="mNew" style="padding:8px 14px">'+(m?'اجتماع جديد':'ابدأ اجتماع اليوم')+'</button>'+
+      (m?'<button class="mTab" id="mSay" style="padding:8px 14px">اسمع التقرير</button>':'')+
+      '<span style="font-size:11px;color:#8a929e">'+(m?('آخر اجتماع: '+new Date(m.ts).toLocaleString('ar-EG')):'لسه مفيش اجتماع')+'</span>'+
+    '</div>'+
+    (m? m.rows.map(r=>'<div class="row"><span class="k">'+r.manager+'</span><span class="x">'+r.text+
+      '<div style="font-size:11px;color:#8a929e;margin-top:3px">عملاء '+r.brought+' · ورا التارجت '+r.behind+' · محتاج قرارك '+r.decisions+'</div></span></div>').join('')
+      : '<div class="empty2">اضغط "ابدأ اجتماع اليوم" وكل مدير هيرفع تقريره: مين جاب عميل، مين ورا التارجت، إيه المتوقف، وإيه اللي محتاج قرارك.</div>')+
+    '<div class="hint" style="margin-top:10px">الأرقام دي من السجل بس. مفيش عميل ولا مبلغ بيتكتب هنا غير لما يكون حصل فعلًا.</div>';
+  const nb=document.getElementById('mNew');
+  if(nb) nb.onclick=function(){ buildMeeting(); renderPanel('meet'); };
+  const sb=document.getElementById('mSay');
+  if(sb) sb.onclick=function(){
+    const mm=lastMeeting(); if(!mm) return;
+    speak('اجتماع اليوم. '+mm.rows.map(r=>r.text).join(' '));
+  };
+}
+const _renderPanel2=renderPanel;
+renderPanel=function(tab){
+  if(tab) TAB=tab;
+  const tabs=[['log','السجل'],['ch','القنوات'],['money','الفلوس'],['meet','الاجتماع'],['set','الإعدادات']];
+  document.getElementById('mTabs').innerHTML=tabs.map(t=>'<button class="mTab '+(TAB===t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  document.querySelectorAll('.mTab').forEach(b=>b.onclick=()=>renderPanel(b.dataset.t));
+  if(TAB==='meet'){ renderMeeting(document.getElementById('mBody')); return; }
+  _renderPanel2(tab);
+};
 /* ============ 20: رندر WebGL (three.js) ============ */
 const MAXA=170;
 let renderer, scene, camera, hemi, sun, clock;
 let W=1440,H=900, STILL2=false;
 const charParts={};
-let labelSprites=[], bubbleSprite=null;
+let labelSprites=[], bubbleSprite=null, SHOWALL=false, HOVER=null, leader=null;
 const camTarget=new THREE.Vector3(0,0.6,-1.2);
-let camDist=24, camPitch=0.86, camYaw=0.0;
+let camDist=31, camPitch=0.97, camYaw=0.0;
 
 function texFromCanvas(c){
   const t=new THREE.CanvasTexture(c);
@@ -53921,7 +54192,7 @@ function buildDesks(){
   ];
   for(const [name,geo,color,y] of parts){
     const m=new THREE.InstancedMesh(geo, mat(color, name==='screen'?{emissive:'#a9cbe6',emissiveIntensity:0.5}:{}), 50);
-    m.castShadow = name!=='screen';
+    m.castShadow = false;
     m.receiveShadow=true;
     const d=new THREE.Object3D();
     for(let i=0;i<50;i++){
@@ -54005,21 +54276,21 @@ function syncChars(t){
 function makeLabel(a){
   const c=document.createElement('canvas'); const g=c.getContext('2d');
   const txt=a.isUser?'أنت — أحمد':a.name;
-  g.font='600 26px system-ui,Tahoma,sans-serif';
-  const w=Math.ceil(g.measureText(txt).width)+44, h=40;
+  g.font='600 22px system-ui,Tahoma,sans-serif';
+  const w=Math.ceil(g.measureText(txt).width)+34, h=34;
   c.width=w; c.height=h;
   const gg=c.getContext('2d');
   gg.fillStyle='rgba(22,26,32,.92)'; if(gg.roundRect){gg.beginPath();gg.roundRect(0,0,w,h,12);gg.fill();} else gg.fillRect(0,0,w,h);
   gg.fillStyle=a.isUser?'#ffd88a':(a.role==='manager'?'#ffe1a8':'#ffffff');
-  gg.font='600 26px system-ui,Tahoma,sans-serif'; gg.textAlign='center'; gg.textBaseline='middle';
+  gg.font='600 22px system-ui,Tahoma,sans-serif'; gg.textAlign='center'; gg.textBaseline='middle';
   gg.fillText(txt,w/2,h/2+1);
   if(a.role==='agent'){
-    const t='0/1', bw=52;
+    const t='0/1', bw=42;
     gg.fillStyle='rgba(255,255,255,.95)'; if(gg.roundRect){gg.beginPath();gg.roundRect(4,6,bw,h-12,10);gg.fill();} else gg.fillRect(4,6,bw,h-12);
-    gg.fillStyle='#4a5260'; gg.font='600 22px system-ui'; gg.fillText(t,4+bw/2,h/2);
+    gg.fillStyle='#4a5260'; gg.font='600 18px system-ui'; gg.fillText(t,4+bw/2,h/2);
   }
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:texFromCanvas(c), transparent:true, depthTest:false}));
-  sp.scale.set(w/60, h/60, 1);
+  sp.userData.w=w/115; sp.userData.h=h/115; sp.scale.set(w/115, h/115, 1);
   return sp;
 }
 function buildLabels(){
@@ -54031,10 +54302,32 @@ function buildLabels(){
 }
 function syncLabels(){
   const list=STATE.agents.concat([USER]);
+  const mgr=STATE.agents.find(a=>a.role==='manager');
+  if(!leader && THREE){
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,0)]);
+    leader=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x1f2328,transparent:true,opacity:0.7}));
+    leader.frustumCulled=false; scene.add(leader);
+  }
+  let focus=null;
   for(let i=0;i<labelSprites.length && i<list.length;i++){
     const a=list[i], s=labelSprites[i];
-    s.position.set(a.x, a.sit?1.85:2.05, a.z);
-    s.visible=true;
+    const show = SHOWALL || a===mgr || a===HOVER || a===STATE.selected || a.isUser;
+    s.visible=show;
+    if(show){
+      s.position.set(a.x, (a.sit?1.70:1.92)+((a.idx||0)%3)*0.10, a.z);
+      const sc = (a===HOVER||a===STATE.selected)?1.05:0.85;
+      s.scale.set(s.userData.w*sc, s.userData.h*sc, 1);
+      if(a===STATE.selected || (!focus && a===mgr)) focus={a:a,y:s.position.y,sh:s.scale.y};
+    }
+  }
+  if(leader){
+    if(focus){
+      const headY=focus.a.sit?1.30:1.62;
+      const pos=leader.geometry.attributes.position;
+      pos.setXYZ(0, focus.a.x, headY, focus.a.z);
+      pos.setXYZ(1, focus.a.x, focus.y-focus.sh*0.45, focus.a.z);
+      pos.needsUpdate=true; leader.visible=true;
+    } else leader.visible=false;
   }
 }
 function syncBubble(){
@@ -54062,7 +54355,7 @@ function syncBubble(){
   bubbleSprite.material.map.dispose();
   bubbleSprite.material.map=texFromCanvas(c);
   bubbleSprite.material.needsUpdate=true;
-  bubbleSprite.scale.set(c.width/150, c.height/150, 1);
+  bubbleSprite.scale.set(c.width/95, c.height/95, 1);
   bubbleSprite.position.set(m.x+0.6, 3.3, m.z);
   bubbleSprite.visible=true;
 }
@@ -54103,7 +54396,7 @@ function loop(now){
 function initThree(){
   const cvEl=document.getElementById('scene');
   renderer=new THREE.WebGLRenderer({canvas:cvEl, antialias:true, alpha:false});
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio||1));
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   scene=new THREE.Scene(); scene.background=new THREE.Color('#e9eef4');
@@ -54111,7 +54404,7 @@ function initThree(){
   hemi=new THREE.HemisphereLight('#ffffff','#c9d3dd',1.0); scene.add(hemi);
   sun=new THREE.DirectionalLight('#ffffff',1.35);
   sun.position.set(12,22,14); sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.mapSize.set(1024,1024);
   sun.shadow.camera.left=-20; sun.shadow.camera.right=20; sun.shadow.camera.top=20; sun.shadow.camera.bottom=-20;
   sun.shadow.camera.near=1; sun.shadow.camera.far=70; sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
@@ -54126,6 +54419,17 @@ function initThree(){
     camYaw += (e.clientX-lx)*0.006; camPitch=Math.min(1.25,Math.max(0.45,camPitch-(e.clientY-ly)*0.004));
     lx=e.clientX; ly=e.clientY; placeCam();
   });
+  el.addEventListener('pointermove',e=>{
+    if(dragging) return;
+    let best=null,bd=46;
+    for(const a of STATE.agents.concat([USER])){
+      const q=proj(a.x,0.9,a.z);
+      const d=Math.hypot(q.x-e.clientX, q.y-e.clientY);
+      if(d<bd){ bd=d; best=a; }
+    }
+    if(best!==HOVER){ HOVER=best; syncLabels(); }
+  });
+  el.addEventListener('pointerleave',()=>{ HOVER=null; syncLabels(); });
   window.addEventListener('resize',resize);
   resize();
 }
