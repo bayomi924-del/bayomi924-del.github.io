@@ -1,0 +1,10 @@
+ملفات الشركة المنشورة على الموقع:
+
+office-company-v1.zip              — حزمة الشركة للتشغيل على اللابتوب (فك الضغط ثم start.bat)
+office-company-backend.zip         — نسخة الباك إند وحدها
+company-os.html                    — نظام التشغيل (صفحة واحدة، تفتح في المتصفح من غير إنترنت)
+phase2-identity.zip                — المرحلة الثانية: الهوية
+phase3-departments.zip             — المرحلة الثالثة: الأقسام
+phase4-os-documents.zip            — المرحلة الرابعة: مستندات نظام التشغيل
+
+المكتب: /office/
