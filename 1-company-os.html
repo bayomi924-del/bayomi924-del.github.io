@@ -1,0 +1,474 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<title>نقطة — نظام التشغيل</title>
+<style>
+:root{--ink:#14181A;--teal:#0F3D3E;--sig:#C2410C;--amb:#F59E0B;--grey:#5A6A66;--surf:#EDF1EF;--paper:#F7F9F8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+ font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,serif;font-size:14px;line-height:1.6}
+header{background:var(--teal);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px}
+header .mk{width:30px;height:30px;border:3px solid #fff;display:flex;align-items:center;justify-content:center}
+header .mk i{width:9px;height:9px;background:var(--amb);border-radius:50%;display:block}
+header h1{font-family:'Noto Kufi Arabic','Segoe UI',sans-serif;font-size:17px;margin:0;font-weight:700}
+header .sub{font-size:11px;color:#cfe0d6;margin-right:auto}
+nav{display:flex;gap:2px;background:#0b2f30;padding:0 14px}
+nav button{background:none;border:0;color:#b9cfc7;padding:10px 16px;cursor:pointer;font:inherit;font-size:13px}
+nav button.on{background:var(--paper);color:var(--teal);font-weight:700}
+main{padding:18px 22px 60px}
+section{display:none}section.on{display:block}
+h2{font-family:'Noto Kufi Arabic',sans-serif;font-size:15px;color:var(--teal);margin:0 0 10px}
+h3{font-size:13px;color:var(--teal);margin:18px 0 6px;font-family:'Noto Kufi Arabic',sans-serif}
+.card{background:#fff;border:1px solid #dbe2df;padding:14px;margin-bottom:14px}
+label{display:block;font-size:11px;color:var(--grey);margin-bottom:3px}
+input,select,textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #c9d2ce;background:#fff;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.row>div{flex:1;min-width:130px}
+button.act{background:var(--teal);color:#fff;border:0;padding:8px 16px;font:inherit;cursor:pointer}
+button.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal);padding:7px 14px;font:inherit;cursor:pointer}
+button.mini{font-size:11px;padding:3px 8px;border:1px solid #c9d2ce;background:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+th{background:var(--teal);color:#fff;font-weight:600;text-align:right;padding:7px 8px;font-size:12px}
+td{border-bottom:1px solid #e3e9e6;padding:6px 8px;vertical-align:top}
+tr:nth-child(even) td{background:var(--surf)}
+.st{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;white-space:nowrap}
+.st0{background:#e8e8e8;color:#333}.st1{background:#dbe9f5;color:#14416b}.st2{background:#fdf0d5;color:#7a4a00}
+.st3{background:#d9ead9;color:#1e4d1e}.st4{background:#f6dcd8;color:#7a2318}
+.warn{background:#fdf0d5;border-right:3px solid var(--amb);padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.note{background:var(--surf);border-right:3px solid var(--teal);padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;direction:rtl}
+.kpi{flex:1;min-width:120px;background:#fff;border:1px solid #dbe2df;padding:12px}
+.kpi b{display:block;font-family:'Noto Kufi Arabic',sans-serif;font-size:22px;color:var(--teal)}
+.kpi span{font-size:11px;color:var(--grey)}
+code{background:var(--surf);padding:2px 6px;font-size:12.5px;direction:ltr;display:inline-block}
+.hist{font-size:11.5px;color:var(--grey);margin:2px 0}
+ul.chk{list-style:none;padding:0;margin:0}
+ul.chk li{padding:6px 0;border-bottom:1px solid #eef2f0;display:flex;gap:8px;align-items:flex-start}
+ul.chk li input{width:auto;margin-top:3px}
+.tag{display:inline-block;background:var(--surf);border:1px solid #d5ded9;padding:1px 7px;font-size:11px;margin-left:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="mk"><i></i></div>
+  <div>
+    <h1>نقطة — نظام التشغيل</h1>
+    <div style="font-size:11px;color:#cfe0d6">سجل المهام، والمراجعة، والتسمية، ولوحة المتابعة — يعمل بلا إنترنت وبياناته على جهازك</div>
+  </div>
+  <div class="sub">النسخة 1.0 · 12 ديسمبر 2026</div>
+</header>
+<nav>
+  <button class="on" data-t="tasks">المهام</button>
+  <button data-t="review">المراجعة</button>
+  <button data-t="names">التسمية</button>
+  <button data-t="board">لوحة المتابعة</button>
+  <button data-t="rules">القواعد</button>
+  <button data-t="data">البيانات</button>
+</nav>
+<main>
+
+<section id="tasks" class="on">
+  <h2>تسجيل المهام</h2>
+  <div class="note">كل مهمة لها مسؤول واحد مكتوب، وأولوية، وموعد، وحالة من الحالات الخمس، وتاريخ لا يُمحى. الحالة لا تتغير إلا عبر الانتقالات المسموحة في تبويب «القواعد».</div>
+  <div class="card">
+    <div class="row">
+      <div><label>اسم المهمة</label><input id="t_name" placeholder="مثال: تجهيز العرض الفني لمناقصة …"></div>
+      <div style="flex:0 0 130px"><label>المسؤول</label><input id="t_owner" placeholder="الاسم"></div>
+      <div style="flex:0 0 110px"><label>الأولوية</label><select id="t_pri"></select></div>
+      <div style="flex:0 0 140px"><label>موعد التسليم</label><input id="t_due" type="date"></div>
+    </div>
+    <div class="row">
+      <div><label>خط الخدمة</label><select id="t_line"></select></div>
+      <div><label>نوع المخرج</label><select id="t_type"></select></div>
+      <div style="flex:0 0 150px"><label>الحالة الابتدائية</label><select id="t_state"></select></div>
+      <div style="flex:0 0 120px;display:flex;align-items:flex-end"><button class="act" id="t_add">أضف المهمة</button></div>
+    </div>
+  </div>
+  <div id="taskTable"></div>
+</section>
+
+<section id="review">
+  <h2>خطوة المراجعة</h2>
+  <div class="note">المراجعة تُنفَّذ على مخرج محدد قبل التسليم. كل بند يُفحص ويُعلَّم: نجح أو فشل. أي بند فاشل يعيد المهمة إلى «قيد التنفيذ» ومعه قائمة البنود الفاشلة.</div>
+  <div class="card">
+    <div class="row">
+      <div style="flex:0 0 220px"><label>المهمة</label><select id="r_task"></select></div>
+      <div style="flex:0 0 220px"><label>نوع المخرج</label><select id="r_type"></select></div>
+      <div style="flex:0 0 160px"><label>المراجع</label><input id="r_who" placeholder="اسم المراجع"></div>
+    </div>
+    <div id="r_list"></div>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:0 0 320px"><label>ملاحظة المراجعة</label><input id="r_note" placeholder="ما الذي يجب أن يتغير"></div>
+      <div style="flex:0 0 150px;display:flex;align-items:flex-end"><button class="act" id="r_save">سجّل نتيجة المراجعة</button></div>
+    </div>
+  </div>
+  <div id="r_log"></div>
+</section>
+
+<section id="names">
+  <h2>التسمية والأرشفة</h2>
+  <div class="note">القاعدة: <code>NUQ-&lt;الخط&gt;-&lt;النوع&gt;-&lt;العميل&gt;-&lt;التاريخ&gt;-v&lt;الإصدار&gt;.&lt;الامتداد&gt;</code> — لاتينية كلها، بلا مسافات ولا حروف عربية، والتاريخ بلا فواصل. الملف يُوجد بعد سنة بالبحث عن اسم العميل أو الخط أو التاريخ.</div>
+  <div class="card">
+    <div class="row">
+      <div><label>خط الخدمة</label><select id="n_line"></select></div>
+      <div><label>نوع المخرج</label><select id="n_type"></select></div>
+      <div><label>العميل (لاتيني)</label><input id="n_client" placeholder="ACME" style="direction:ltr"></div>
+      <div style="flex:0 0 150px"><label>التاريخ</label><input id="n_date" type="date"></div>
+      <div style="flex:0 0 90px"><label>الإصدار</label><input id="n_ver" type="number" min="1" value="1"></div>
+      <div style="flex:0 0 100px"><label>الامتداد</label><input id="n_ext" value="pdf" style="direction:ltr"></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <code id="n_out" style="font-size:14px;padding:8px 12px">—</code>
+      <button class="ghost" id="n_copy">انسخ الاسم</button>
+      <span id="n_msg" style="font-size:12px;color:var(--grey)"></span>
+    </div>
+  </div>
+  <div id="n_hist"></div>
+</section>
+
+<section id="board">
+  <h2>لوحة المتابعة</h2>
+  <div class="note">كل رقم هنا محسوب من سجل المهام في هذا الملف. لا رقم يدوي، ولا رقم من مصدر آخر.</div>
+  <div class="kpis" id="kpis"></div>
+  <h3>المهام المتأخرة</h3>
+  <div id="late"></div>
+  <h3>توزيع المهام على خطوط الخدمة</h3>
+  <div id="bylines"></div>
+  <div class="warn" style="margin-top:14px"><b>ما لا تُظهره اللوحة بقصد:</b> لا تعرض إيراداً ولا مصروفاً ولا ربحاً (مصدرها سجلات المالية لا سجل المهام)، ولا رضا عملاء، ولا أداء موظفين، ولا توقعات. السبب مكتوب في المستند 35.</div>
+</section>
+
+<section id="rules">
+  <h2>القواعد</h2>
+  <h3>الحالات المسموحة</h3>
+  <div id="statesList"></div>
+  <h3>الانتقالات المسموحة</h3>
+  <div id="transTable"></div>
+  <h3>قاعدة المراجعة</h3>
+  <div class="note">المهمة لا تصبح «مكتملة» إلا عبر «تحتاج مراجعة». وأي بند فاشل في المراجعة يعيدها إلى «قيد التنفيذ». ولا تُغلق مهمة بلا مراجع مكتوب.</div>
+  <h3>قاعدة التسمية</h3>
+  <div id="nameRule"></div>
+</section>
+
+<section id="data">
+  <h2>البيانات</h2>
+  <div class="note">البيانات محفوظة في هذا المتصفح على هذا الجهاز. صدّرها مرة كل أسبوع إلى ملف، وضعها في مجلد الأرشفة.</div>
+  <div class="row">
+    <div style="flex:0 0 auto"><button class="act" id="d_csv">صدّر المهام CSV</button></div>
+    <div style="flex:0 0 auto"><button class="act" id="d_json">صدّر نسخة كاملة JSON</button></div>
+    <div style="flex:0 0 auto"><button class="ghost" id="d_imp">استورد نسخة JSON</button></div>
+    <div style="flex:0 0 auto"><button class="ghost" id="d_demo">أضف بيانات تجريبية</button></div>
+    <div style="flex:0 0 auto"><button class="ghost" id="d_wipe">امسح كل شيء</button></div>
+  </div>
+  <input type="file" id="d_file" accept=".json" style="display:none">
+  <div id="d_stat" style="font-size:12px;color:var(--grey);margin-top:10px"></div>
+</section>
+
+</main>
+<script id="engine">
+/* ===== engine: قواعد النظام، بلا واجهة ===== */
+var STATES = ['لم تبدأ','قيد التنفيذ','تحتاج مراجعة','مكتملة','متوقفة بسبب عائق'];
+var TRANSITIONS = {
+  'لم تبدأ': ['قيد التنفيذ','متوقفة بسبب عائق'],
+  'قيد التنفيذ': ['تحتاج مراجعة','متوقفة بسبب عائق'],
+  'تحتاج مراجعة': ['مكتملة','قيد التنفيذ'],
+  'مكتملة': [],
+  'متوقفة بسبب عائق': ['لم تبدأ','قيد التنفيذ']
+};
+var PRIORITIES = ['عالية','متوسطة','منخفضة'];
+var LINES = [
+  {c:'BID',a:'المناقصات والكتابة الفنية'},{c:'ENG',a:'الخدمات الهندسية'},
+  {c:'AUT',a:'أتمتة الشركات الصغيرة'},{c:'WEB',a:'تصميم المواقع'},
+  {c:'TRN',a:'التعريب والترجمة'},{c:'YT',a:'أتمتة يوتيوب'},
+  {c:'MGF',a:'الموشن جرافيك'},{c:'MKT',a:'خدمات التسويق'},
+  {c:'HR',a:'التوظيف'},{c:'OPS',a:'العمليات'},{c:'FIN',a:'المالية'}
+];
+var TYPES = [
+  {c:'PROP',a:'عرض فني'},{c:'QUO',a:'عرض سعر'},{c:'RPT',a:'تقرير'},
+  {c:'DLV',a:'مخرج مسلَّم'},{c:'SRC',a:'ملف مصدر'},{c:'INV',a:'فاتورة'},
+  {c:'CON',a:'عقد أو تكليف'},{c:'PLN',a:'خطة'}
+];
+var CHECKS = {
+  'RPT': ['كل رقم في التقرير يعود إلى مصدر أو حساب مكتوب','الصفحات مرقّمة وجدول المحتويات مطابق','الافتراضات مكتوبة بعلامة (افتراض)','لا ادعاء بلا دليل','اسم الملف مطابق لقاعدة التسمية'],
+  'PROP': ['قائمة مستندات التأهيل مكتملة بنداً بنداً','كل بند في الكراسة له رد مكتوب','لا التزام بموعد لم يُحسب','السعر معتمد من المدير التنفيذي','اسم الملف مطابق لقاعدة التسمية'],
+  'QUO': ['النطاق مكتوب وما لا يشمله مكتوب','الموعد محسوب من سعة الوقت','السعر معتمد','شروط الدفع مكتوبة','اسم الملف مطابق لقاعدة التسمية'],
+  'DLV': ['المخرج مطابق للمواصفة المتفق عليها','تم الفحص البصري أو الفني كاملاً','ملاحظات العميل السابقة معالجة','نسخة نهائية محفوظة في الأرشيف','اسم الملف مطابق لقاعدة التسمية'],
+  'SRC': ['الملف يُفتح بلا خطوط ناقصة','النسخة النهائية صدّرت إلى الصيغة المسلَّمة','الإصدار مذكور في الاسم','اسم الملف مطابق لقاعدة التسمية'],
+  'INV': ['البيانات الضريبية صحيحة','المبلغ مطابق للعرض المعتمد','تاريخ الإصدار مسجل','اسم الملف مطابق لقاعدة التسمية'],
+  'CON': ['النطاق والموعد والثمن مكتوبة','بند الإنهاء مكتوب','التوقيع مكتمل','اسم الملف مطابق لقاعدة التسمية'],
+  'PLN': ['الهدف بمقياس رقمي','المسؤول عن كل خطوة مكتوب','الموعد لكل خطوة مكتوب','المخاطر المكتوبة','اسم الملف مطابق لقاعدة التسمية']
+};
+
+function canTransition(from, to){
+  if (STATES.indexOf(from) < 0 || STATES.indexOf(to) < 0) return false;
+  return (TRANSITIONS[from] || []).indexOf(to) >= 0;
+}
+function nextStates(from){ return (TRANSITIONS[from] || []).slice(); }
+function isFinal(state){ return (TRANSITIONS[state] || []).length === 0; }
+function todayISO(d){ d = d || new Date(); 
+  var m = ('0'+(d.getMonth()+1)).slice(-2), day = ('0'+d.getDate()).slice(-2);
+  return d.getFullYear() + '-' + m + '-' + day; }
+function slug(s){
+  return String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,12) || 'NOCLIENT';
+}
+function makeName(o){
+  var line = (o.line||'').toUpperCase(), type = (o.type||'').toUpperCase();
+  var rawDate = String(o.date||'');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) throw new Error('التاريخ يجب أن يكون بصيغة YYYY-MM-DD');
+  var date = rawDate.replace(/-/g,'');
+  var ver = Math.max(1, parseInt(o.version||1,10));
+  var ext = String(o.ext||'pdf').toLowerCase().replace(/^\./,'');
+  if (!/^[A-Z]{2,4}$/.test(line)) throw new Error('رمز الخط غير صالح');
+  if (!/^[A-Z]{2,4}$/.test(type)) throw new Error('رمز النوع غير صالح');
+  if (!/^\d{8}$/.test(date)) throw new Error('التاريخ يجب أن يكون بصيغة YYYY-MM-DD');
+  if (!/^[a-z0-9]{1,6}$/.test(ext)) throw new Error('الامتداد غير صالح');
+  return 'NUQ-' + line + '-' + type + '-' + slug(o.client) + '-' + date + '-v' + ver + '.' + ext;
+}
+function validateName(name){
+  var re = /^NUQ-[A-Z]{2,4}-[A-Z]{2,4}-[A-Z0-9]{1,12}-\d{8}-v\d+\.[a-z0-9]{1,6}$/;
+  var errs = [];
+  if (!re.test(name)) errs.push('الصيغة غير مطابقة');
+  if (/[^\x00-\x7F]/.test(name)) errs.push('يحتوي حروفاً غير لاتينية');
+  if (/\s/.test(name)) errs.push('يحتوي مسافة');
+  var base = name.replace(/\.[a-z0-9]{1,6}$/,'').replace(/-v\d+$/,'');
+  if (base !== base.toUpperCase()) errs.push('ليس بأحرف كبيرة');
+  return {ok: errs.length === 0, errors: errs};
+}
+function dashboard(tasks, today){
+  var t = today || todayISO();
+  var open = tasks.filter(function(x){ return x.state !== 'مكتملة'; });
+  var late = open.filter(function(x){ return x.due && x.due < t; });
+  var noOwner = open.filter(function(x){ return !x.owner || !x.owner.trim(); });
+  var inReview = tasks.filter(function(x){ return x.state === 'تحتاج مراجعة'; });
+  var blocked = tasks.filter(function(x){ return x.state === 'متوقفة بسبب عائق'; });
+  var done = tasks.filter(function(x){ return x.state === 'مكتملة'; });
+  var reviewed = done.filter(function(x){ return x.reviewed === true; });
+  var byLine = {};
+  open.forEach(function(x){ byLine[x.line] = (byLine[x.line]||0) + 1; });
+  return {
+    total: tasks.length, open: open.length, late: late.length,
+    noOwner: noOwner.length, inReview: inReview.length, blocked: blocked.length,
+    done: done.length, reviewRate: done.length ? Math.round(reviewed.length*100/done.length) : null,
+    byLine: byLine, lateList: late
+  };
+}
+function addTask(tasks, t){
+  var id = 1; tasks.forEach(function(x){ if (x.id >= id) id = x.id + 1; });
+  var now = new Date().toISOString();
+  var task = {
+    id: id, name: t.name, owner: t.owner || '', priority: t.priority || 'متوسطة',
+    due: t.due || '', line: t.line || '', type: t.type || '',
+    state: t.state || 'لم تبدأ', reviewed: false, createdAt: now,
+    history: [{at: now, from: '', to: t.state || 'لم تبدأ', note: 'إنشاء المهمة'}]
+  };
+  tasks.push(task); return task;
+}
+function setState(task, to, note){
+  if (!canTransition(task.state, to)) throw new Error('انتقال غير مسموح: ' + task.state + ' → ' + to);
+  var now = new Date().toISOString();
+  task.history.push({at: now, from: task.state, to: to, note: note || ''});
+  task.state = to;
+  if (to === 'مكتملة') task.reviewed = true;
+  if (to === 'قيد التنفيذ' && task.history.some(function(h){ return h.to === 'تحتاج مراجعة'; })) task.reviewed = false;
+  return task;
+}
+function reviewResult(task, results, reviewer, note){
+  var failed = results.filter(function(r){ return !r.pass; }).map(function(r){ return r.item; });
+  var now = new Date().toISOString();
+  task.reviews = task.reviews || [];
+  task.reviews.push({at: now, reviewer: reviewer, failed: failed, note: note || ''});
+  if (!reviewer || !reviewer.trim()) throw new Error('لا مراجعة بلا اسم مراجع');
+  if (failed.length === 0) {
+    if (task.state !== 'مكتملة') setState(task, 'مكتملة', 'اجتازت المراجعة');
+    task.reviewed = true;
+  } else if (task.state !== 'قيد التنفيذ') {
+    setState(task, 'قيد التنفيذ', 'فشلت المراجعة: ' + failed.length + ' بند');
+  } else {
+    task.history.push({at: now, from: task.state, to: task.state,
+      note: 'فشلت المراجعة: ' + failed.length + ' بند (بقيت قيد التنفيذ)'});
+  }
+  return {failed: failed, passed: failed.length === 0};
+}
+if (typeof module !== 'undefined') module.exports = {STATES, TRANSITIONS, PRIORITIES, LINES, TYPES, CHECKS,
+  canTransition, nextStates, isFinal, todayISO, slug, makeName, validateName, dashboard, addTask, setState, reviewResult};
+</script>
+<script>
+/* ===== UI ===== */
+if (typeof document !== 'undefined') (function(){
+var KEY = 'nuqta_os_v1';
+var db = {tasks: [], names: [], reviews: []};
+try { var raw = localStorage.getItem(KEY); if (raw) db = JSON.parse(raw); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
+function el(id){ return document.getElementById(id); }
+function fill(sel, items, valKey, txtKey){
+  sel.innerHTML = items.map(function(i){ return '<option value="'+i[valKey]+'">'+i[txtKey]+'</option>'; }).join('');
+}
+var stateClass = {'لم تبدأ':'st0','قيد التنفيذ':'st1','تحتاج مراجعة':'st2','مكتملة':'st3','متوقفة بسبب عائق':'st4'};
+
+/* nav */
+Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){
+  b.onclick = function(){
+    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.classList.remove('on'); });
+    Array.prototype.forEach.call(document.querySelectorAll('section'), function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); el(b.dataset.t).classList.add('on');
+    if (b.dataset.t === 'board') renderBoard();
+    if (b.dataset.t === 'review') renderReview();
+  };
+});
+/* init selects */
+fill(el('t_pri'), PRIORITIES.map(function(p){ return {v:p,a:p}; }), 'v','a');
+fill(el('t_line'), LINES.map(function(l){ return {v:l.a,a:l.a}; }), 'v','a');
+fill(el('t_type'), TYPES.map(function(t){ return {v:t.c,a:t.a+' ('+t.c+')'}; }), 'v','a');
+fill(el('t_state'), STATES.map(function(s){ return {v:s,a:s}; }), 'v','a');
+fill(el('n_line'), LINES.map(function(l){ return {v:l.c,a:l.a+' ('+l.c+')'}; }), 'v','a');
+fill(el('n_type'), TYPES.map(function(t){ return {v:t.c,a:t.a+' ('+t.c+')'}; }), 'v','a');
+fill(el('r_type'), TYPES.map(function(t){ return {v:t.c,a:t.a+' ('+t.c+')'}; }), 'v','a');
+el('n_date').value = todayISO(); el('t_due').value = todayISO();
+
+/* tasks */
+el('t_add').onclick = function(){
+  var name = el('t_name').value.trim();
+  if (!name) { alert('اكتب اسم المهمة'); return; }
+  addTask(db.tasks, {name:name, owner:el('t_owner').value.trim(), priority:el('t_pri').value,
+    due:el('t_due').value, line:el('t_line').value, type:el('t_type').value, state:el('t_state').value});
+  el('t_name').value = ''; el('t_owner').value = '';
+  save(); renderTasks();
+};
+function renderTasks(){
+  var t = todayISO();
+  var html = '<table><thead><tr><th>#</th><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الموعد</th><th>الحالة</th><th>تغيير الحالة</th><th>السجل</th></tr></thead><tbody>';
+  if (!db.tasks.length) html += '<tr><td colspan="8" style="text-align:center;color:#888">لا مهام بعد. أضف أول مهمة من الأعلى.</td></tr>';
+  db.tasks.forEach(function(x){
+    var late = x.state !== 'مكتملة' && x.due && x.due < t;
+    var opts = nextStates(x.state).map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join('');
+    var sel = opts ? '<select data-id="'+x.id+'" class="mv" style="width:auto"><option value="">—</option>'+opts+'</select>' : '<span style="font-size:11px;color:#888">نهائية</span>';
+    html += '<tr><td>'+x.id+'</td><td>'+x.name+(late?' <span class="tag" style="border-color:#C2410C;color:#C2410C">متأخرة</span>':'')+'</td><td>'+(x.owner||'<span style="color:#C2410C">بلا مسؤول</span>')+'</td><td>'+x.priority+'</td><td>'+(x.due||'—')+'</td><td><span class="st '+stateClass[x.state]+'">'+x.state+'</span></td><td>'+sel+'</td><td style="font-size:11px;color:#666">'+x.history.length+' تغيير</td></tr>';
+  });
+  html += '</tbody></table>';
+  el('taskTable').innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll('.mv'), function(s){
+    s.onchange = function(){
+      if (!s.value) return;
+      var id = +s.dataset.id, task = db.tasks.filter(function(x){ return x.id === id; })[0];
+      try { setState(task, s.value, 'تغيير يدوي'); save(); renderTasks(); }
+      catch(e){ alert(e.message); s.value=''; }
+    };
+  });
+}
+/* review */
+function renderReview(){
+  var opts = db.tasks.filter(function(x){ return x.state === 'قيد التنفيذ' || x.state === 'تحتاج مراجعة'; });
+  el('r_task').innerHTML = opts.length ? opts.map(function(x){ return '<option value="'+x.id+'">#'+x.id+' — '+x.name+'</option>'; }).join('')
+    : '<option value="">لا مهام قابلة للمراجعة</option>';
+  renderChecks();
+  var rows = db.tasks.filter(function(x){ return x.reviews && x.reviews.length; });
+  var h = '<h3>سجل المراجعات</h3><table><thead><tr><th>#</th><th>المهمة</th><th>المراجع</th><th>النتيجة</th><th>البنود الفاشلة</th><th>التاريخ</th></tr></thead><tbody>';
+  if (!rows.length) h += '<tr><td colspan="6" style="text-align:center;color:#888">لا مراجعات مسجلة</td></tr>';
+  rows.forEach(function(x){ x.reviews.forEach(function(r){
+    h += '<tr><td>'+x.id+'</td><td>'+x.name+'</td><td>'+(r.reviewer||'—')+'</td><td>'+(r.failed.length? 'فشلت':'اجتازت')+'</td><td>'+(r.failed.join(' / ')||'—')+'</td><td>'+r.at.slice(0,10)+'</td></tr>';
+  });});
+  el('r_log').innerHTML = h + '</tbody></table>';
+}
+function renderChecks(){
+  var type = el('r_type').value, items = CHECKS[type] || [];
+  el('r_list').innerHTML = '<h3>بنود الفحص</h3><ul class="chk">' + items.map(function(it,i){
+    return '<li><input type="checkbox" data-i="'+i+'" checked><span>'+it+'</span></li>';
+  }).join('') + '</ul><div style="font-size:11px;color:#777">العلامة تعني «نجح». أزل العلامة عن البند الفاشل.</div>';
+}
+el('r_type').onchange = renderChecks;
+el('r_save').onclick = function(){
+  var id = +el('r_task').value;
+  if (!id) { alert('لا مهمة محددة'); return; }
+  var task = db.tasks.filter(function(x){ return x.id === id; })[0];
+  var reviewer = el('r_who').value.trim();
+  if (!reviewer) { alert('اكتب اسم المراجع'); return; }
+  var items = CHECKS[el('r_type').value] || [];
+  var results = items.map(function(it,i){ return {item:it, pass: document.querySelectorAll('ul.chk input')[i].checked}; });
+  try {
+    var r = reviewResult(task, results, reviewer, el('r_note').value);
+    save(); renderTasks(); renderReview();
+    alert(r.passed ? 'اجتازت المراجعة وصارت مكتملة' : 'فشلت المراجعة في ' + r.failed.length + ' بند، وعادت إلى قيد التنفيذ');
+  } catch(e){ alert(e.message); }
+};
+/* names */
+function renderName(){
+  var v;
+  try { v = makeName({line:el('n_line').value, type:el('n_type').value, client:el('n_client').value,
+      date:el('n_date').value, version:el('n_ver').value, ext:el('n_ext').value}); }
+  catch(e){ el('n_out').textContent = e.message; return; }
+  el('n_out').textContent = v;
+}
+['n_line','n_type','n_client','n_date','n_ver','n_ext'].forEach(function(id){ el(id).oninput = renderName; el(id).onchange = renderName; });
+el('n_copy').onclick = function(){
+  var v = el('n_out').textContent;
+  if (v === '—' || v.indexOf('غير') === 0) return;
+  try { navigator.clipboard.writeText(v); el('n_msg').textContent = 'نُسخ'; }
+  catch(e){ el('n_msg').textContent = 'انسخه يدوياً'; }
+  db.names.push({at:new Date().toISOString(), name:v}); save(); renderNameHist();
+};
+function renderNameHist(){
+  var h = '<h3>أسماء وُلّدت مؤخراً</h3><table><thead><tr><th>الاسم</th><th>التاريخ</th></tr></thead><tbody>';
+  if (!db.names.length) h += '<tr><td colspan="2" style="text-align:center;color:#888">لا أسماء بعد</td></tr>';
+  db.names.slice(-12).reverse().forEach(function(n){ h += '<tr><td><code>'+n.name+'</code></td><td>'+n.at.slice(0,10)+'</td></tr>'; });
+  el('n_hist').innerHTML = h + '</tbody></table>';
+}
+/* board */
+function renderBoard(){
+  var d = dashboard(db.tasks);
+  var cards = [
+    ['مهام مفتوحة', d.open], ['متأخرة', d.late], ['بلا مسؤول', d.noOwner],
+    ['في انتظار المراجعة', d.inReview], ['متوقفة بسبب عائق', d.blocked],
+    ['مكتملة', d.done], ['نسبة المراجعة', (d.reviewRate===null?'—':d.reviewRate+'%')]
+  ];
+  el('kpis').innerHTML = cards.map(function(c){ return '<div class="kpi"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>'; }).join('');
+  var h = '<table><thead><tr><th>#</th><th>المهمة</th><th>المسؤول</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>';
+  if (!d.lateList.length) h += '<tr><td colspan="5" style="text-align:center;color:#888">لا مهام متأخرة</td></tr>';
+  d.lateList.forEach(function(x){ h += '<tr><td>'+x.id+'</td><td>'+x.name+'</td><td>'+(x.owner||'—')+'</td><td>'+x.due+'</td><td><span class="st '+stateClass[x.state]+'">'+x.state+'</span></td></tr>'; });
+  el('late').innerHTML = h + '</tbody></table>';
+  var lines = Object.keys(d.byLine);
+  var b = '<table><thead><tr><th>خط الخدمة</th><th>مهام مفتوحة</th></tr></thead><tbody>';
+  if (!lines.length) b += '<tr><td colspan="2" style="text-align:center;color:#888">لا بيانات</td></tr>';
+  lines.forEach(function(k){ b += '<tr><td>'+k+'</td><td>'+d.byLine[k]+'</td></tr>'; });
+  el('bylines').innerHTML = b + '</tbody></table>';
+}
+/* rules tab */
+el('statesList').innerHTML = '<table><thead><tr><th>#</th><th>الحالة</th><th>معناها</th></tr></thead><tbody>' +
+  [['لم تبدأ','مسجلة وبلا عمل بعد'],['قيد التنفيذ','يعمل عليها صاحبها الآن'],['تحتاج مراجعة','انتهى التنفيذ وتنتظر فحصاً'],
+   ['مكتملة','اجتازت المراجعة وسُلّمت أو أُقفلت'],['متوقفة بسبب عائق','لا يمكن أن تتقدم بلا رفع العائق']]
+  .map(function(r,i){ return '<tr><td>'+(i+1)+'</td><td><span class="st '+stateClass[r[0]]+'">'+r[0]+'</span></td><td>'+r[1]+'</td></tr>'; }).join('') + '</tbody></table>';
+el('transTable').innerHTML = '<table><thead><tr><th>من</th><th>إلى</th></tr></thead><tbody>' +
+  STATES.map(function(s){ var n = nextStates(s); return '<tr><td>'+s+'</td><td>'+(n.length? n.join(' / ') : 'لا انتقال: حالة نهائية')+'</td></tr>'; }).join('') + '</tbody></table>';
+el('nameRule').innerHTML = '<div class="note"><code>NUQ-BID-PROP-ACME-20261212-v1.pdf</code><br>الخط BID، النوع PROP، العميل ACME، التاريخ 2026-12-12، الإصدار 1. الأجزاء: ' +
+  LINES.map(function(l){ return l.c; }).join(' / ') + ' للخطوط، و' + TYPES.map(function(t){ return t.c; }).join(' / ') + ' للأنواع.</div>';
+/* data */
+el('d_csv').onclick = function(){
+  var rows = [['id','name','owner','priority','due','line','type','state','reviewed']];
+  db.tasks.forEach(function(x){ rows.push([x.id,x.name,x.owner,x.priority,x.due,x.line,x.type,x.state,x.reviewed?'1':'0']); });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  download('nuqta-tasks.csv', '\ufeff'+csv);
+};
+el('d_json').onclick = function(){ download('nuqta-os-backup.json', JSON.stringify(db,null,2)); };
+el('d_imp').onclick = function(){ el('d_file').click(); };
+el('d_file').onchange = function(e){
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){ try { db = JSON.parse(r.result); save(); renderTasks(); renderNameHist(); renderBoard(); el('d_stat').textContent='استُوردت نسخة'; } catch(err){ alert('ملف غير صالح'); } };
+  r.readAsText(f);
+};
+el('d_demo').onclick = function(){
+  addTask(db.tasks,{name:'تجهيز العرض الفني لمناقصة صيانة',owner:'أحمد',priority:'عالية',due:'2026-12-18',line:'المناقصات والكتابة الفنية',type:'PROP',state:'قيد التنفيذ'});
+  addTask(db.tasks,{name:'ترجمة عقد تشغيل إلى الإنجليزية',owner:'',priority:'متوسطة',due:'2026-12-10',line:'التعريب والترجمة',type:'DLV',state:'قيد التنفيذ'});
+  addTask(db.tasks,{name:'فاتورة مشروع موقع',owner:'أحمد',priority:'عالية',due:'2026-12-15',line:'تصميم المواقع',type:'INV',state:'لم تبدأ'});
+  save(); renderTasks(); el('d_stat').textContent = 'أُضيفت 3 مهام تجريبية';
+};
+el('d_wipe').onclick = function(){ if (confirm('امسح كل البيانات من هذا المتصفح؟')) { db={tasks:[],names:[],reviews:[]}; save(); renderTasks(); renderNameHist(); renderBoard(); el('d_stat').textContent='مُسح'; } };
+function download(name, text){
+  var a = document.createElement('a');
+  a.href = 'data:application/octet-stream;charset=utf-8,' + encodeURIComponent(text);
+  a.download = name; a.click();
+}
+renderTasks(); renderName(); renderNameHist(); renderBoard();
+})();
+</script>
+</body>
+</html>
